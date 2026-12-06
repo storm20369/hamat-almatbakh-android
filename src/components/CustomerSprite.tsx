@@ -8,12 +8,14 @@ interface CustomerSpriteProps {
   customer: Customer;
   onServeClick: (customerId: string) => void;
   canReceiveAnything: boolean;
+  compact?: boolean;
 }
 
 export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
   customer,
   onServeClick,
   canReceiveAnything,
+  compact = false,
 }) => {
   const profile = CUSTOMER_PROFILES[customer.avatarId % CUSTOMER_PROFILES.length];
   const patiencePct = Math.max(0, Math.min(100, (customer.patience / customer.maxPatience) * 100));
@@ -39,7 +41,9 @@ export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
     >
       {/* Order Speech Bubble */}
       <div
-        className={`relative z-20 mb-1.5 w-full max-w-[170px] rounded-2xl border-2 bg-[#FFFDF9] p-1.5 sm:p-2 text-[#1E1410] shadow-lg transition-transform ${
+        className={`relative z-20 w-full rounded-2xl border-2 bg-[#FFFDF9] text-[#1E1410] shadow-lg transition-transform ${
+          compact ? 'mb-1 max-w-[138px] p-1' : 'mb-1.5 max-w-[172px] p-1.5 sm:p-2'
+        } ${
           canReceiveAnything
             ? 'border-amber-500 ring-2 ring-amber-400/50 scale-[1.02]'
             : customer.mood === 'impatient'
@@ -48,7 +52,11 @@ export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
         }`}
       >
         {/* Patience bar + text label (no hue-only) */}
-        <div className="mb-1.5 flex items-center justify-between gap-1.5 text-[11px] font-bold">
+        <div
+          className={`flex items-center justify-between gap-1 font-bold ${
+            compact ? 'mb-0.5 text-[9.5px]' : 'mb-1.5 text-[11px]'
+          }`}
+        >
           <span className="truncate text-[#44332A]">{customer.name}</span>
           <span
             className={`inline-flex items-center gap-0.5 whitespace-nowrap ${
@@ -60,15 +68,19 @@ export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
             }`}
           >
             {customer.mood === 'impatient' ? (
-              <Flame className="h-3 w-3" />
+              <Flame className={compact ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
             ) : (
-              <Clock className="h-3 w-3" />
+              <Clock className={compact ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
             )}
             {moodLabel}
           </span>
         </div>
 
-        <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-stone-200">
+        <div
+          className={`w-full overflow-hidden rounded-full bg-stone-200 ${
+            compact ? 'mb-1 h-1.5' : 'mb-2 h-2'
+          }`}
+        >
           <div
             className={`h-full transition-all duration-150 ${patienceColor}`}
             style={{ width: `${patiencePct}%` }}
@@ -76,19 +88,25 @@ export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
         </div>
 
         {/* Requested Orders */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <div className={`flex flex-wrap items-center justify-center ${compact ? 'gap-1' : 'gap-1.5'}`}>
           {customer.orders.map((order: DishOrderSpec) => (
             <div
               key={order.id}
-              className={`relative flex flex-col items-center rounded-xl border px-1.5 py-1 transition-opacity ${
+              className={`relative flex flex-col items-center rounded-xl border transition-opacity ${
+                compact ? 'px-1 py-0.5' : 'px-1.5 py-1'
+              } ${
                 order.delivered
                   ? 'border-emerald-300 bg-emerald-50 opacity-50'
                   : 'border-stone-200 bg-white shadow-xs'
               }`}
             >
-              <FoodVisual type={order.itemType} toppings={order.toppings} size={40} />
+              <FoodVisual type={order.itemType} toppings={order.toppings} size={compact ? 26 : 38} />
               {order.toppings.length > 0 && !order.delivered && (
-                <div className="mt-0.5 flex max-w-[74px] flex-wrap justify-center gap-0.5 text-[9px] font-bold leading-tight text-amber-900">
+                <div
+                  className={`mt-0.5 flex flex-wrap justify-center gap-0.5 font-bold leading-tight text-amber-900 ${
+                    compact ? 'max-w-[54px] text-[7.5px]' : 'max-w-[74px] text-[9px]'
+                  }`}
+                >
                   {order.toppings.map((t, idx) => (
                     <span key={t}>
                       {TOPPING_LABELS[t]}
@@ -99,7 +117,7 @@ export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
               )}
               {order.delivered && (
                 <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-emerald-500/20">
-                  <Check className="h-5 w-5 text-emerald-700 stroke-[3]" />
+                  <Check className="h-4 w-4 text-emerald-700 stroke-[3]" />
                 </span>
               )}
             </div>
@@ -107,7 +125,7 @@ export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
         </div>
 
         {/* Bubble tail */}
-        <div className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-inherit bg-[#FFFDF9]" />
+        <div className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-inherit bg-[#FFFDF9]" />
       </div>
 
       {/* Expressive Character Avatar SVG */}
@@ -116,7 +134,12 @@ export const CustomerSprite: React.FC<CustomerSpriteProps> = ({
           customer.mood === 'impatient' ? 'animate-sizzle' : ''
         }`}
       >
-        <svg width="82" height="74" viewBox="0 0 90 82" className="drop-shadow-md">
+        <svg
+          width={compact ? 56 : 82}
+          height={compact ? 50 : 74}
+          viewBox="0 0 90 82"
+          className="drop-shadow-md"
+        >
           {/* Torso / Shirt */}
           <path
             d="M16 82 C16 60 74 60 74 82 Z"
