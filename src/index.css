@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cairo', sans-serif;
+    --font-body: 'Tajawal', sans-serif;
+  }
+
+  html,
+  body {
+    font-family: var(--font-body);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes sizzle {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.03);
+  }
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.1);
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    opacity: 0.65;
+    transform: translateY(4px) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.25);
+  }
+}
+
+.animate-sizzle {
+  animation: sizzle 0.45s ease-in-out infinite;
+}
+
+.animate-float-up {
+  animation: floatUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-steam {
+  animation: steamRise 1.2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sizzle,
+  .animate-float-up,
+  .animate-steam {
+    animation: none;
+  }
+}

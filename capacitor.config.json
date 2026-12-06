@@ -1,0 +1,12 @@
+{
+  "appId": "com.hamo.mykitchen",
+  "appName": "حمى المطبخ",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#1A120E"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

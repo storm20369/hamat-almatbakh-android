@@ -1,0 +1,6 @@
+{
+  "name": "حمى المطبخ — لعبة الطبخ السريع",
+  "description": "لعبة طبخ وإدارة مطاعم سريعة مستوحاة من مطبخ حمى الطهي: اطبخ البرغر والمخبوزات والشاورما، طوّر أدوات مطبخك، والعب بدون إنترنت أو ثبّتها كتطبيق.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

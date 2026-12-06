@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">حمى المطبخ</string>
+    <string name="title_activity_main">حمى المطبخ</string>
+    <string name="package_name">com.hamo.mykitchen</string>
+    <string name="custom_url_scheme">com.hamo.mykitchen</string>
+</resources>
