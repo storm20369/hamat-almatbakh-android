@@ -2,39 +2,59 @@ export type RestaurantId = 'burger' | 'bakery' | 'grill';
 
 export type GameScreen = 'LOBBY' | 'MAP' | 'UPGRADES' | 'PLAYING' | 'RESULT';
 
-export type ItemCategory = 'cookable_main' | 'side_cooker' | 'drink' | 'bun_base' | 'topping';
-
 export type OrderItemType =
   | 'burger_dish'
+  | 'hotdog_dish'
   | 'fries'
+  | 'nuggets'
   | 'cola'
+  | 'milkshake'
   | 'croissant_dish'
   | 'cupcake_dish'
+  | 'waffle_dish'
   | 'coffee'
   | 'orange_juice'
+  | 'hot_chocolate'
   | 'shawarma_dish'
   | 'kebab_dish'
-  | 'mint_tea';
+  | 'tawook_dish'
+  | 'hummus'
+  | 'mint_tea'
+  | 'ayran'
+  | 'pomegranate';
 
 export type ToppingId =
   | 'cheese'
   | 'lettuce'
   | 'tomato'
+  | 'mustard'
   | 'cream'
   | 'strawberry'
   | 'chocolate'
+  | 'pistachio'
   | 'garlic'
   | 'pickles'
-  | 'grilled_tomato';
+  | 'grilled_tomato'
+  | 'tahini';
+
+export type WorkerId = 'chef_helper' | 'fast_waiter' | 'prep_assistant';
+
+export interface WorkerConfig {
+  id: WorkerId;
+  name: string;
+  role: string;
+  description: string;
+  maxLevel: number;
+  baseCost: number;
+  costStep: number;
+  effectLabel: string;
+}
 
 export interface DishOrderSpec {
   id: string;
   itemType: OrderItemType;
-  /** Optional toppings required on plated dishes */
   toppings: ToppingId[];
-  /** Display name in Arabic */
   label: string;
-  /** Coin value */
   price: number;
   delivered: boolean;
 }
@@ -56,18 +76,28 @@ export type ApplianceSlotStatus = 'empty' | 'cooking' | 'ready' | 'burnt';
 export interface ApplianceSlot {
   id: string;
   status: ApplianceSlotStatus;
-  /** Food key inside this slot (e.g., 'patty', 'fries', 'cola', 'croissant', 'cupcake', 'kebab', 'shawarma') */
   foodKey: string | null;
-  progress: number; // 0 to 1 for cooking
-  burnProgress: number; // 0 to 1 after ready (if burnable)
+  progress: number;
+  burnProgress: number;
   cookTime: number;
-  burnTime: number; // 0 means cannot burn
+  burnTime: number;
 }
 
 export interface PlatedDish {
   id: string;
-  /** Base dish type once bun/pastry/bread + cooked protein is placed */
-  baseType: 'empty_bun' | 'burger' | 'croissant' | 'cupcake' | 'pita' | 'shawarma' | 'kebab' | null;
+  baseType:
+    | 'empty_bun'
+    | 'hotdog_bun'
+    | 'burger'
+    | 'hotdog'
+    | 'croissant'
+    | 'cupcake'
+    | 'waffle'
+    | 'pita'
+    | 'shawarma'
+    | 'kebab'
+    | 'tawook'
+    | null;
   hasMainCooked: boolean;
   toppings: ToppingId[];
   isBurnt?: boolean;
@@ -81,7 +111,6 @@ export interface UpgradeConfig {
   maxLevel: number;
   baseCost: number;
   costStep: number;
-  gemCostAtMax?: number;
   effectLabel: string;
 }
 
@@ -113,9 +142,10 @@ export interface RestaurantConfig {
 
 export interface RestaurantProgress {
   unlocked: boolean;
-  levelStars: Record<number, number>; // levelNumber -> 0..3
+  levelStars: Record<number, number>;
   levelHighScores: Record<number, number>;
-  upgrades: Record<string, number>; // upgradeId -> 0..maxLevel
+  upgrades: Record<string, number>;
+  workers?: Record<WorkerId, number>;
 }
 
 export interface PlayerSaveData {
@@ -145,6 +175,7 @@ export interface ActiveLevelSession {
   sideSlots: ApplianceSlot[];
   drinkSlots: ApplianceSlot[];
   extraDrinkSlots: ApplianceSlot[];
+  thirdDrinkSlots?: ApplianceSlot[];
   plates: PlatedDish[];
   savedAt: number;
 }
@@ -155,7 +186,7 @@ export interface FloatingScore {
   subtext?: string;
   xPercent: number;
   yPercent: number;
-  tone: 'coin' | 'tip' | 'combo' | 'burn';
+  tone: 'coin' | 'tip' | 'combo' | 'burn' | 'worker';
 }
 
 export interface LevelResult {
