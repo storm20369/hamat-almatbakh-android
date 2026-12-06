@@ -25,8 +25,8 @@ export const ResultModal: React.FC<ResultModalProps> = ({
   const totalEarned = result.coinsEarned + result.tipsEarned;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-3xl border border-amber-500/30 bg-[#251A14] p-6 text-center text-[#FAF5EE] shadow-2xl">
+    <div className="absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-xs">
+      <div className="my-auto w-full max-w-md max-h-[94%] overflow-y-auto rounded-3xl border border-amber-500/30 bg-[#251A14] p-4 sm:p-6 text-center text-[#FAF5EE] shadow-2xl">
         {/* Status Header */}
         <div
           className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl ${
