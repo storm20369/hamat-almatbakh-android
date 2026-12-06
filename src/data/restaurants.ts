@@ -1,4 +1,4 @@
-import { RestaurantConfig, RestaurantId, LevelConfig } from '../types/game';
+import { LevelConfig, RestaurantConfig, RestaurantId, WorkerConfig } from '../types/game';
 
 function buildLevels(
   baseTarget: number,
@@ -8,18 +8,18 @@ function buildLevels(
   const levels: LevelConfig[] = [];
   let accumulatedUnlocks: string[] = [];
 
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= 20; i++) {
     if (unlockSchedule[i]) {
       accumulatedUnlocks = [...accumulatedUnlocks, ...unlockSchedule[i]];
     }
-    const customerCount = baseCustomers + Math.floor((i - 1) * 1.4);
-    const targetCoins = Math.round(baseTarget + (i - 1) * 55 + Math.pow(i, 1.35) * 14);
+    const customerCount = baseCustomers + Math.floor((i - 1) * 1.15);
+    const targetCoins = Math.round(baseTarget + (i - 1) * 48 + Math.pow(i, 1.3) * 12);
     const twoStarCoins = Math.round(targetCoins * 1.25);
     const threeStarCoins = Math.round(targetCoins * 1.5);
-    const durationSec = 70 + Math.min(35, i * 4);
-    const spawnIntervalSec = Math.max(3.4, 6.8 - i * 0.34);
-    const patienceSec = Math.max(15, 24 - i * 0.75);
-    const maxOrderItems = i <= 2 ? 2 : 3;
+    const durationSec = 75 + Math.min(45, i * 2.5);
+    const spawnIntervalSec = Math.max(2.9, 6.4 - i * 0.19);
+    const patienceSec = Math.max(15, 25 - i * 0.45);
+    const maxOrderItems = i <= 2 ? 2 : i <= 10 ? 3 : 4;
 
     levels.push({
       levelNumber: i,
@@ -37,12 +37,49 @@ function buildLevels(
   return levels;
 }
 
+export const WORKER_CONFIGS: WorkerConfig[] = [
+  {
+    id: 'chef_helper',
+    name: 'الشيف المساعد (سليم)',
+    role: 'مراقب الشواية والفرن',
+    description:
+      'يرفع الطعام الناضج قبل أن يحترق وينقله للأطباق تلقائياً، وفي المستويات الأعلى يبدأ طهي المكونات عند الحاجة.',
+    maxLevel: 3,
+    baseCost: 110,
+    costStep: 150,
+    effectLabel: 'إنقاذ ونقل تلقائي + طهي أسرع',
+  },
+  {
+    id: 'fast_waiter',
+    name: 'النادل السريع (ياسمين)',
+    role: 'تقديم الطلبات للزبائن',
+    description:
+      'تلتقط الأطباق والمشروبات الجاهزة وتقدّمها مباشرة للزبون المناسب، وتزداد سرعتها مع كل ترقية.',
+    maxLevel: 3,
+    baseCost: 140,
+    costStep: 170,
+    effectLabel: 'تقديم آلي للطلبات',
+  },
+  {
+    id: 'prep_assistant',
+    name: 'مساعد التجهيز (زياد)',
+    role: 'تجهيز الخبز والإضافات',
+    description:
+      'يضع الخبز على الأطباق الفارغة ويضيف الجبنة والصلصات والمكونات تلقائياً وفق طلبات الزبائن.',
+    maxLevel: 3,
+    baseCost: 130,
+    costStep: 160,
+    effectLabel: 'إضافات وتجهيز آلي',
+  },
+];
+
 export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
   burger: {
     id: 'burger',
     name: 'مطعم البرغر الذهبي',
     subtitle: 'المطعم الكلاسيكي',
-    description: 'اشوِ شرائح اللحم الطازجة، حضّر البرغر المقرمش مع الجبن والخضار، وقدّم البطاطس والكولا الباردة بسرعة!',
+    description:
+      'اشوِ البرغر والهوت دوج، اقلِ البطاطس والناجتس المقرمش، وقدّم الكولا والميلك شيك بسرعة!',
     backdropUrl: '/src/assets/images/kitchen_burger_backdrop_1796571325075.jpg',
     accentColor: '#D97706',
     unlockStars: 0,
@@ -51,15 +88,18 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
       1: ['burger', 'cola'],
       2: ['cheese'],
       3: ['fries'],
-      4: ['lettuce'],
+      4: ['lettuce', 'milkshake'],
+      5: ['hotdog'],
       6: ['tomato'],
+      8: ['mustard'],
+      10: ['nuggets'],
     }),
     upgrades: [
       {
         id: 'grill_speed',
         category: 'kitchen',
         name: 'شواية فولاذية مطوّرة',
-        description: 'تزيد سرعة شوي اللحم وتضيف أماكن شواء إضافية (حتى 4 شرائح)',
+        description: 'تزيد سرعة شوي اللحم والهوت دوج وتضيف أماكن شواء إضافية (حتى 4)',
         maxLevel: 3,
         baseCost: 140,
         costStep: 140,
@@ -68,8 +108,8 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
       {
         id: 'fryer_pro',
         category: 'kitchen',
-        name: 'قلاية البطاطس المزدوجة',
-        description: 'تقلي البطاطس بشكل أسرع وتضيف سلة قلي ثانية',
+        name: 'قلاية البطاطس والناجتس المزدوجة',
+        description: 'تقلي البطاطس والناجتس بشكل أسرع وتضيف سلة قلي ثانية',
         maxLevel: 3,
         baseCost: 160,
         costStep: 150,
@@ -78,8 +118,8 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
       {
         id: 'soda_dispenser',
         category: 'kitchen',
-        name: 'ماكينة المشروبات الفائقة',
-        description: 'تعبئة أسرع وأكواب جاهزة إضافية حتى 3 أكواب',
+        name: 'بار الكولا والميلك شيك',
+        description: 'تعبئة أسرع وأكواب جاهزة إضافية حتى 3 لكل مشروب',
         maxLevel: 3,
         baseCost: 120,
         costStep: 120,
@@ -89,7 +129,7 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
         id: 'plates_counter',
         category: 'kitchen',
         name: 'طاولة تقديم واسعة',
-        description: 'تسمح بتجهيز حتى 4 أطباق برغر في نفس الوقت',
+        description: 'تسمح بتجهيز حتى 4 أطباق برغر وهوت دوج في نفس الوقت',
         maxLevel: 2,
         baseCost: 150,
         costStep: 180,
@@ -99,7 +139,7 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
         id: 'ingredients_quality',
         category: 'kitchen',
         name: 'مكونات فاخرة',
-        description: 'ترفع سعر بيع البرغر والبطاطس والبقشيش لكل وجبة',
+        description: 'ترفع سعر بيع جميع الوجبات والمشروبات',
         maxLevel: 3,
         baseCost: 180,
         costStep: 170,
@@ -131,25 +171,28 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
     id: 'bakery',
     name: 'مقهى ومخبز باريس',
     subtitle: 'المخبوزات والقهوة',
-    description: 'اخبز الكرواسون والكب كيك الطازج، زيّنها بالكريمة والفراولة والشوكولاتة، وقدّم الإسبريسو وعصير البرتقال.',
+    description:
+      'اخبز الكرواسون والكب كيك والوافل الذهبي، زيّنها بالكريمة والفراولة والشوكولاتة والفستق، وقدّم القهوة والعصير والشوكولاتة الساخنة.',
     backdropUrl: '/src/assets/images/kitchen_bakery_backdrop_1796571325972.jpg',
     accentColor: '#C2410C',
-    unlockStars: 8,
+    unlockStars: 10,
     unlockCoins: 500,
     levels: buildLevels(200, 8, {
       1: ['croissant', 'coffee'],
       2: ['cream'],
       3: ['cupcake'],
-      4: ['strawberry'],
+      4: ['strawberry', 'orange_juice'],
+      5: ['waffle'],
       6: ['chocolate'],
-      7: ['orange_juice'],
+      8: ['pistachio'],
+      10: ['hot_chocolate'],
     }),
     upgrades: [
       {
         id: 'oven_pro',
         category: 'kitchen',
         name: 'فرن حراري متطور',
-        description: 'يخبز الكرواسون والكب كيك أسرع مع صواني إضافية (حتى 4)',
+        description: 'يخبز الكرواسون والكب كيك والوافل أسرع مع صواني إضافية (حتى 4)',
         maxLevel: 3,
         baseCost: 180,
         costStep: 160,
@@ -158,8 +201,8 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
       {
         id: 'espresso_pro',
         category: 'kitchen',
-        name: 'ماكينة إسبريسو إيطالية',
-        description: 'تحضّر القهوة بسرعة وتزيد الأكواب الجاهزة حتى 3',
+        name: 'ماكينة إسبريسو وشوكولاتة',
+        description: 'تحضّر القهوة والشوكولاتة الساخنة بسرعة مع أكواب إضافية',
         maxLevel: 3,
         baseCost: 160,
         costStep: 150,
@@ -189,7 +232,7 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
         id: 'ingredients_quality',
         category: 'kitchen',
         name: 'زبدة فرنسية وكاكاو فاخر',
-        description: 'ترفع قيمة المبيعات لكل قطعة حلوى أو قهوة',
+        description: 'ترفع قيمة المبيعات لكل قطعة حلوى أو مشروب',
         maxLevel: 3,
         baseCost: 210,
         costStep: 180,
@@ -221,24 +264,28 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
     id: 'grill',
     name: 'شواية الشام والشرق',
     subtitle: 'المشاوي والشاورما',
-    description: 'اشوِ الكباب على الفحم، قطّع شاورما اللحم اللذيذة في الخبز العربي مع الثومية والمخلل وقدّم الشاي بالنعناع!',
+    description:
+      'اشوِ الكباب والشيش طاووق على الفحم، قطّع شاورما اللحم، قدّم الحمص بالطحينة والشاي بالنعناع واللبن العيران وعصير الرمان!',
     backdropUrl: '/src/assets/images/kitchen_grill_backdrop_1796571325952.jpg',
     accentColor: '#B45309',
-    unlockStars: 18,
+    unlockStars: 24,
     unlockCoins: 1100,
     levels: buildLevels(260, 9, {
       1: ['shawarma', 'mint_tea'],
       2: ['garlic'],
       3: ['kebab'],
-      4: ['pickles'],
+      4: ['pickles', 'ayran'],
+      5: ['tawook'],
       6: ['grilled_tomato'],
+      8: ['tahini', 'hummus'],
+      10: ['pomegranate'],
     }),
     upgrades: [
       {
         id: 'charcoal_grill',
         category: 'kitchen',
         name: 'منقل فحم احترافي',
-        description: 'يشوي أسياخ الكباب بسرعة أعلى مع أماكن شوي حتى 4',
+        description: 'يشوي أسياخ الكباب والشيش طاووق بسرعة أعلى مع 4 أماكن شوي',
         maxLevel: 3,
         baseCost: 220,
         costStep: 180,
@@ -247,18 +294,18 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
       {
         id: 'rotisserie_pro',
         category: 'kitchen',
-        name: 'سيخ شاورما دوّار مزدوج',
-        description: 'يحضر حصص الشاورما بسرعة مضاعفة مع مساحة تقطيع ثانية',
+        name: 'سيخ شاورما ومقبلات سريعة',
+        description: 'يحضر حصص الشاورما والحمص بسرعة مضاعفة مع مساحة ثانية',
         maxLevel: 3,
         baseCost: 230,
         costStep: 190,
-        effectLabel: 'شاورما أسرع + حصتان',
+        effectLabel: 'شاورما وحمص أسرع',
       },
       {
         id: 'tea_samovar',
         category: 'kitchen',
-        name: 'براد شاي نحاسي كبير',
-        description: 'يصب الشاي بالنعناع بسرعة أكبر مع 3 كاسات جاهزة',
+        name: 'ركن المشروبات الشامية',
+        description: 'يصب الشاي بالنعناع والعيران وعصير الرمان بسرعة وبأكواب إضافية',
         maxLevel: 3,
         baseCost: 180,
         costStep: 160,
@@ -278,7 +325,7 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
         id: 'ingredients_quality',
         category: 'kitchen',
         name: 'بهارات شامية ولحم بلدي',
-        description: 'ترفع سعر كل وجبة شاورما وكباب ومشروب',
+        description: 'ترفع سعر كل وجبة شاورما ومشاوي ومشروب',
         maxLevel: 3,
         baseCost: 240,
         costStep: 200,
@@ -323,10 +370,13 @@ export const TOPPING_LABELS: Record<string, string> = {
   cheese: 'جبنة',
   lettuce: 'خس',
   tomato: 'طماطم',
+  mustard: 'مستردة',
   cream: 'كريمة',
   strawberry: 'فراولة',
   chocolate: 'شوكولاتة',
+  pistachio: 'فستق',
   garlic: 'ثومية',
   pickles: 'مخلل',
   grilled_tomato: 'طماطم مشوية',
+  tahini: 'طحينة',
 };
