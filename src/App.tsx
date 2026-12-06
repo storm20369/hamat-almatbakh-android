@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RESTAURANTS } from './data/restaurants';
 import { KitchenGame } from './components/KitchenGame';
+import { LandscapeShell } from './components/LandscapeShell';
 import { LevelMap } from './components/LevelMap';
 import { LobbyView } from './components/LobbyView';
 import { ResultModal } from './components/ResultModal';
@@ -11,6 +12,7 @@ import {
   LevelResult,
   PlayerSaveData,
   RestaurantId,
+  WorkerId,
 } from './types/game';
 import { soundFX } from './utils/sound';
 import {
@@ -118,6 +120,32 @@ export default function App() {
     });
   };
 
+  const handleHireWorker = (restId: RestaurantId, workerId: WorkerId, cost: number) => {
+    setSaveData((prev) => {
+      if (prev.coins < cost) return prev;
+      const currWorkers = prev.restaurants[restId].workers ?? {
+        chef_helper: 1,
+        fast_waiter: 0,
+        prep_assistant: 0,
+      };
+      const currLv = currWorkers[workerId] ?? 0;
+      return {
+        ...prev,
+        coins: prev.coins - cost,
+        restaurants: {
+          ...prev.restaurants,
+          [restId]: {
+            ...prev.restaurants[restId],
+            workers: {
+              ...currWorkers,
+              [workerId]: currLv + 1,
+            },
+          },
+        },
+      };
+    });
+  };
+
   const handleSaveSession = useCallback((session: ActiveLevelSession) => {
     writeActiveSession(session);
     setActiveSession(session);
@@ -212,7 +240,7 @@ export default function App() {
   if (screen === 'PLAYING' || screen === 'RESULT') {
     const levelCfg = RESTAURANTS[activeRestaurant].levels[activeLevel - 1];
     return (
-      <>
+      <LandscapeShell lockOverflow>
         <KitchenGame
           key={`${activeRestaurant}-${activeLevel}-${gameKey}`}
           restaurantId={activeRestaurant}
@@ -224,6 +252,7 @@ export default function App() {
           onFinishLevel={handleFinishLevel}
           onRestartLevel={() => startLevel(activeRestaurant, activeLevel)}
           onExit={() => setScreen('MAP')}
+          onExitToLobby={() => setScreen('LOBBY')}
         />
         {screen === 'RESULT' && lastResult && (
           <ResultModal
@@ -241,52 +270,60 @@ export default function App() {
             }}
           />
         )}
-      </>
+      </LandscapeShell>
     );
   }
 
   if (screen === 'UPGRADES') {
     return (
-      <UpgradeShop
-        restaurantId={activeRestaurant}
-        saveData={saveData}
-        onBuyUpgrade={handleBuyUpgrade}
-        onBack={() => setScreen('MAP')}
-      />
+      <LandscapeShell>
+        <UpgradeShop
+          restaurantId={activeRestaurant}
+          saveData={saveData}
+          onBuyUpgrade={handleBuyUpgrade}
+          onHireWorker={handleHireWorker}
+          onBack={() => setScreen('MAP')}
+          onExitToLobby={() => setScreen('LOBBY')}
+        />
+      </LandscapeShell>
     );
   }
 
   if (screen === 'MAP') {
     return (
-      <LevelMap
-        restaurantId={activeRestaurant}
-        saveData={saveData}
-        activeSession={activeSession}
-        onResumeSession={handleResumeSession}
-        onSelectLevel={(lv) => startLevel(activeRestaurant, lv)}
-        onOpenUpgrades={() => setScreen('UPGRADES')}
-        onBack={() => setScreen('LOBBY')}
-      />
+      <LandscapeShell>
+        <LevelMap
+          restaurantId={activeRestaurant}
+          saveData={saveData}
+          activeSession={activeSession}
+          onResumeSession={handleResumeSession}
+          onSelectLevel={(lv) => startLevel(activeRestaurant, lv)}
+          onOpenUpgrades={() => setScreen('UPGRADES')}
+          onBack={() => setScreen('LOBBY')}
+        />
+      </LandscapeShell>
     );
   }
 
   return (
-    <LobbyView
-      saveData={saveData}
-      activeSession={activeSession}
-      onResumeSession={handleResumeSession}
-      onDiscardSession={handleDiscardSession}
-      onContinueCareer={handleContinueCareer}
-      onOpenRestaurant={(id) => {
-        setActiveRestaurant(id);
-        setScreen('MAP');
-      }}
-      onOpenUpgrades={(id) => {
-        setActiveRestaurant(id);
-        setScreen('UPGRADES');
-      }}
-      onUnlockRestaurant={handleUnlockRestaurant}
-      onToggleSound={handleToggleSound}
-    />
+    <LandscapeShell>
+      <LobbyView
+        saveData={saveData}
+        activeSession={activeSession}
+        onResumeSession={handleResumeSession}
+        onDiscardSession={handleDiscardSession}
+        onContinueCareer={handleContinueCareer}
+        onOpenRestaurant={(id) => {
+          setActiveRestaurant(id);
+          setScreen('MAP');
+        }}
+        onOpenUpgrades={(id) => {
+          setActiveRestaurant(id);
+          setScreen('UPGRADES');
+        }}
+        onUnlockRestaurant={handleUnlockRestaurant}
+        onToggleSound={handleToggleSound}
+      />
+    </LandscapeShell>
   );
 }
