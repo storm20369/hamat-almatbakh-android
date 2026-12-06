@@ -1,9 +1,10 @@
 import React from 'react';
-import { ArrowRight, Coins, Lock, Play, Star, Wrench } from 'lucide-react';
+import { ArrowRight, Coins, Lock, LogOut, Play, Star, Wrench } from 'lucide-react';
 import { RESTAURANTS } from '../data/restaurants';
 import { ActiveLevelSession, PlayerSaveData, RestaurantId } from '../types/game';
 import { soundFX } from '../utils/sound';
 import { getRestaurantStars } from '../utils/storage';
+import { useViewportLayout } from './LandscapeShell';
 
 interface LevelMapProps {
   restaurantId: RestaurantId;
@@ -27,6 +28,8 @@ export const LevelMap: React.FC<LevelMapProps> = ({
   const restaurant = RESTAURANTS[restaurantId];
   const progress = saveData.restaurants[restaurantId];
   const starsEarned = getRestaurantStars(saveData, restaurantId);
+  const { logicalWidth } = useViewportLayout();
+  const isWide = logicalWidth >= 600;
 
   const isLevelUnlocked = (lvNum: number) => {
     if (lvNum === 1) return true;
@@ -41,8 +44,8 @@ export const LevelMap: React.FC<LevelMapProps> = ({
   const hasSavedHere = activeSession?.restaurantId === restaurantId;
 
   return (
-    <div className="min-h-screen bg-[#1A120E] text-[#FAF5EE]">
-      <div className="relative h-52 w-full overflow-hidden border-b border-white/10 sm:h-64">
+    <div className="min-h-full bg-[#1A120E] text-[#FAF5EE]">
+      <div className="relative h-40 w-full overflow-hidden border-b border-white/10 sm:h-52">
         <img
           src={restaurant.backdropUrl}
           alt={restaurant.name}
@@ -51,24 +54,39 @@ export const LevelMap: React.FC<LevelMapProps> = ({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A120E] via-[#1A120E]/65 to-black/45" />
 
-        <div className="relative z-10 mx-auto flex h-full max-w-5xl flex-col justify-between p-4 sm:p-8">
+        <div className="relative z-10 mx-auto flex h-full max-w-5xl flex-col justify-between p-4 sm:p-6">
           <div className="flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                soundFX.playClick();
-                onBack();
-              }}
-              className="flex items-center gap-2 rounded-xl border border-white/15 bg-black/45 px-3.5 py-2 text-sm font-bold text-white backdrop-blur-xs hover:bg-black/65 cursor-pointer"
-            >
-              <ArrowRight className="h-4 w-4" />
-              <span>المطاعم</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  soundFX.playClick();
+                  onBack();
+                }}
+                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/45 px-3.5 py-2 text-sm font-bold text-white backdrop-blur-xs hover:bg-black/65 cursor-pointer"
+                title="رجوع"
+              >
+                <ArrowRight className="h-4 w-4" />
+                <span>رجوع</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundFX.playClick();
+                  onBack();
+                }}
+                className="flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-950/55 px-3 py-2 text-sm font-bold text-rose-200 backdrop-blur-xs hover:bg-rose-900/70 cursor-pointer"
+                title="خروج للرئيسية"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>خروج</span>
+              </button>
+            </div>
 
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5 rounded-xl bg-black/50 px-3.5 py-2 text-sm font-bold tabular-nums text-amber-300 backdrop-blur-xs">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                <span>{starsEarned} / 30</span>
+                <span>{starsEarned} / 60</span>
               </div>
               <div className="flex items-center gap-1.5 rounded-xl bg-black/50 px-3.5 py-2 text-sm font-bold tabular-nums text-amber-300 backdrop-blur-xs">
                 <Coins className="h-4 w-4 text-amber-400" />
@@ -80,7 +98,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold text-amber-400">{restaurant.subtitle}</p>
-              <h1 className="font-display text-2xl font-extrabold text-white sm:text-4xl">
+              <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
                 {restaurant.name}
               </h1>
             </div>
@@ -92,7 +110,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                   soundFX.playClick();
                   onOpenUpgrades();
                 }}
-                className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-[#251A14]/90 px-4 py-2.5 text-sm font-bold text-amber-200 hover:bg-[#33241C] cursor-pointer"
+                className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-[#251A14]/90 px-4 py-2 text-sm font-bold text-amber-200 hover:bg-[#33241C] cursor-pointer"
               >
                 <Wrench className="h-4 w-4" />
                 <span>تطوير المطبخ</span>
@@ -105,7 +123,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                     soundFX.playClick();
                     onResumeSession();
                   }}
-                  className="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-[#091A12] shadow-lg hover:bg-emerald-400 cursor-pointer"
+                  className="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 text-sm font-bold text-[#091A12] shadow-lg hover:bg-emerald-400 cursor-pointer"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   <span>استئناف المرحلة {activeSession.levelNumber}</span>
@@ -117,7 +135,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                     soundFX.playClick();
                     onSelectLevel(nextLevel);
                   }}
-                  className="flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-[#1A120E] shadow-lg hover:bg-amber-400 cursor-pointer"
+                  className="flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2 text-sm font-bold text-[#1A120E] shadow-lg hover:bg-amber-400 cursor-pointer"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   <span>العب المرحلة {nextLevel}</span>
@@ -128,15 +146,15 @@ export const LevelMap: React.FC<LevelMapProps> = ({
         </div>
       </div>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
-        <div className="mb-4 flex items-center justify-between">
+      <main className="mx-auto max-w-5xl px-4 py-5 sm:px-8">
+        <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-white">اختر المرحلة</h2>
           <span className="text-xs text-stone-400">
             حقق هدف العملات قبل انتهاء الوقت لفتح المرحلة التالية
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-5">
+        <div className={`grid gap-3 ${isWide ? 'grid-cols-5' : 'grid-cols-3'}`}>
           {restaurant.levels.map((lv) => {
             const unlocked = isLevelUnlocked(lv.levelNumber);
             const stars = progress?.levelStars[lv.levelNumber] ?? 0;
